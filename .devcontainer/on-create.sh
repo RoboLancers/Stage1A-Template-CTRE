@@ -77,6 +77,26 @@ LAUNCHER
 chmod +x "$TOOLS_DIR/advantagescope"
 rm /tmp/advantagescope.zip
 
+# Point AdvantageScope's custom assets folder at advantagescope-assets/ in this repo, so
+# custom fields/robots/joysticks are version-controlled with the robot code. Each asset
+# goes in its own subfolder named TYPE_NAME, e.g. advantagescope-assets/Field2d_PracticeField/
+# containing config.json + image. (Same as AdvantageScope > Use Custom Assets Folder.)
+# This script runs from the workspace root (/workspaces/<repo> in Codespaces).
+ASSETS_DIR="$PWD/advantagescope-assets"
+mkdir -p "$ASSETS_DIR"
+mkdir -p ~/.config/AdvantageScope
+python3 - "$ASSETS_DIR" << 'PYEOF'
+import json, os, sys
+path = os.path.expanduser("~/.config/AdvantageScope/prefs.json")
+prefs = {}
+if os.path.exists(path):
+    with open(path) as f:
+        prefs = json.load(f)
+prefs["userAssetsFolder"] = sys.argv[1]
+with open(path, "w") as f:
+    json.dump(prefs, f)
+PYEOF
+
 echo "Installing Elastic..."
 rm -rf "$WPILIB_HOME/elastic"
 mkdir -p "$WPILIB_HOME/elastic"
